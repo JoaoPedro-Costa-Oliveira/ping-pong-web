@@ -79,8 +79,7 @@ export class Ball {
 }
 
 /*
- * Regras completas do Pong. O servidor é a única fonte de verdade:
- * quem saca ("a vez"), colisões, pontuação e fim de partida são decididos aqui.
+ * Regras completas do Pong, compartilhadas entre o servidor e as partidas locais.
  */
 export class PongGame {
   readonly paddles: Record<Side, Paddle>;

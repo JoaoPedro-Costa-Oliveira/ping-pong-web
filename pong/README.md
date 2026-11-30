@@ -1,8 +1,8 @@
 # 🏓 Pong Online (AV2)
 
-Pong multiplayer em **computadores diferentes**. O **back-end** (Node + TypeScript + Socket.IO) controla todo o jogo —
-física, regras, pontuação, de quem é a vez de sacar — e o **front-end** (React + TypeScript + Vite) só envia comandos e
-desenha o estado recebido.
+Pong para dois jogadores no mesmo computador, contra um bot local ou online em **computadores diferentes**.
+No modo online, o **back-end** (Node + TypeScript + Socket.IO) controla a partida. Nos modos locais, a mesma
+física e as mesmas regras são executadas no navegador, sem precisar de conexão com o servidor.
 
 > Os arquivos `index.html`, `css/` e `js/` na raiz desta pasta são a versão da 1ª unidade (JS puro, mesma tela). Esta versão está em `server/` e `client/`.
 
@@ -19,7 +19,7 @@ Para jogar em dois computadores da mesma rede:
 
 1. No computador que executa o servidor, rode `ipconfig` no terminal e procure o endereço IPv4 da rede (por exemplo, `192.168.1.10`).
 2. Nos dois computadores, abra `http://<IPv4>:5173` no navegador. Não use `localhost` no computador convidado.
-3. Informe os nomes: um jogador cria a sala e compartilha o código de 4 caracteres; o outro entra com esse código.
+3. Escolha **Jogar online** e informe os nomes: um jogador cria a sala e compartilha o código de 4 caracteres; o outro entra com esse código.
 4. Se a página não abrir no outro computador, verifique se ambos estão na mesma rede e se o firewall permite conexões à porta 5173.
 
 Para jogar pela internet, o servidor precisa ser publicado num endereço acessível aos dois jogadores; o IP local
@@ -41,10 +41,14 @@ Outros comandos: `npm test` (regras + integração com 2 clientes Socket.IO) e `
 | Mover a raquete | `W` / `S` ou `↑` / `↓` (ou botões ▲▼ em telas de toque) |
 | Sacar (quando for a sua vez) | `Espaço` / `Enter` ou botão **Sacar** |
 
+No menu inicial, escolha **Jogar local** para dois jogadores no mesmo dispositivo: o jogador 1 usa `W`/`S`
+e o jogador 2 usa `↑`/`↓`. Em telas de toque há botões para ambos. Em **Jogar contra o bot**, selecione
+fácil, médio ou difícil; o jogador usa a raquete esquerda e o bot saca automaticamente.
+
 As raquetes têm uma área de impacto maior e se movem mais rápido. Durante a partida, o menu **Áudio** permite ligar/desligar a música e os efeitos sonoros, além de ajustar os volumes. O áudio começa após a primeira interação com o jogo e as preferências ficam salvas neste navegador.
 
 Regras: primeiro a 5 pontos vence. **Quem sofre o ponto saca a próxima bola** ("passar a vez"); se não sacar em 8 s o
-servidor saca automaticamente. Durante cada jogada, a bola acelera com o tempo e a cada rebatida, até um limite;
+jogo saca automaticamente. Durante cada jogada, a bola acelera com o tempo e a cada rebatida, até um limite;
 a velocidade volta ao valor inicial no saque seguinte.
 
 ## Arquitetura
@@ -53,6 +57,7 @@ a velocidade volta ao valor inicial no saque seguinte.
 server/src
   protocol.ts     contrato de mensagens (só tipos; o cliente o importa com `import type`)
   game.ts         classes Paddle, Ball e PongGame: física, colisões, pontos, vez de sacar
+  localMatch.ts   partida local e controle do bot, executados no navegador
   room.ts         Room: jogadores, loop de 60 ticks/s, pausa/reconexão, revanche, log e histórico
   roomManager.ts  criação de salas (código), validação de nome/código
   server.ts       Express + Socket.IO: valida entradas e encaminha para a sala
@@ -71,6 +76,7 @@ Fluxo de mensagens:
 
 O servidor ignora `serve` de quem não tem a vez, valida todos os payloads e só aceita comandos do socket dono do jogador.
 Se um jogador cai, a partida pausa por 30 s; ele volta automaticamente (sessão guardada em `sessionStorage`).
+Ao recarregar a página, selecione **Jogar online** para retomar a conexão.
 Passado o prazo, o oponente vence por desistência.
 
 ## Requisitos da unidade 1 mantidos

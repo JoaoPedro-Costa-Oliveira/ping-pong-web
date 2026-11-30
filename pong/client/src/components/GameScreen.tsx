@@ -1,22 +1,26 @@
 import { useEffect, useRef, useState } from "react";
-import type { GameSnapshot, RoomInfo, Side } from "../../../server/src/protocol";
+import type { Direction, GameSnapshot, RoomInfo, Side } from "../../../server/src/protocol";
 import { useControls } from "../hooks/useControls";
 import { useGameAudio } from "../hooks/useGameAudio";
 import type { GameConnection } from "../hooks/useGame";
+import type { LocalMode } from "../../../server/src/localMatch";
 import { Court } from "./Court";
 import { Scoreboard } from "./Scoreboard";
 import { EventLog, PointsTable } from "./SidePanels";
 
 interface GameScreenProps {
-  game: GameConnection;
+  game: Pick<GameConnection, "connected" | "serve" | "rematch" | "leaveRoom"> & {
+    sendInput(dir: Direction, side?: Side): void;
+  };
   room: RoomInfo;
   snapshot: GameSnapshot;
   mySide: Side;
+  localMode?: LocalMode;
 }
 
-export function GameScreen({ game, room, snapshot, mySide }: GameScreenProps) {
+export function GameScreen({ game, room, snapshot, mySide, localMode }: GameScreenProps) {
   const { sendInput, serve, rematch, leaveRoom } = game;
-  const controls = useControls(sendInput, serve);
+  const controls = useControls(sendInput, serve, localMode === "local");
   const audio = useGameAudio(snapshot, room.config);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
@@ -35,7 +39,7 @@ export function GameScreen({ game, room, snapshot, mySide }: GameScreenProps) {
   const nameOf = (side: Side) => room.players.find((p) => p.side === side)?.name ?? "Oponente";
   const opponentSide: Side = mySide === "left" ? "right" : "left";
   const opponent = room.players.find((p) => p.side === opponentSide);
-  const myTurn = snapshot.serving === mySide;
+  const myTurn = localMode === "local" || snapshot.serving === mySide;
   const iVoted = room.rematchVotes.includes(mySide);
 
   async function copyCode() {
@@ -76,7 +80,7 @@ export function GameScreen({ game, room, snapshot, mySide }: GameScreenProps) {
           <div className={`overlay light ${myTurn ? "my-turn" : ""}`}>
             {myTurn ? (
               <>
-                <h2>Sua vez de sacar!</h2>
+                <h2>{localMode === "local" && snapshot.serving ? `Vez de ${nameOf(snapshot.serving)} sacar!` : "Sua vez de sacar!"}</h2>
                 <p>
                   Pressione <kbd>Espaço</kbd> ou clique em sacar ({snapshot.serveSecondsLeft}s)
                 </p>
@@ -103,9 +107,9 @@ export function GameScreen({ game, room, snapshot, mySide }: GameScreenProps) {
         return (
           <div className={`overlay ${iWon ? "victory" : "defeat"}`}>
             <h2>{room.winner ? `🏆 ${nameOf(room.winner)} venceu!` : "Fim de jogo"}</h2>
-            <p>{iWon ? "Parabéns, você ganhou!" : "Boa partida! Que tal uma revanche?"}</p>
+            <p>{localMode === "local" ? "Boa partida! Que tal uma revanche?" : iWon ? "Parabéns, você ganhou!" : "Boa partida! Que tal uma revanche?"}</p>
             {room.players.length === 2 ? (
-              <button type="button" className="btn btn-primary" onClick={rematch} disabled={iVoted}>
+              <button type="button" className="btn btn-primary" onClick={() => { rematch(); pageRef.current?.focus(); }} disabled={iVoted}>
                 {iVoted ? "Aguardando oponente…" : "Jogar novamente"}
               </button>
             ) : (
@@ -131,10 +135,10 @@ export function GameScreen({ game, room, snapshot, mySide }: GameScreenProps) {
       onBlur={controls.releaseAll}
     >
       <header className="game-header">
-        <h1>🏓 Pong Online</h1>
+        <h1>🏓 Pong</h1>
         <div className="game-header-info">
           <span className="chip">
-            Sala <strong>{room.code}</strong>
+            {localMode ? (localMode === "local" ? "Jogo local" : `Bot: ${localMode === "facil" ? "fácil" : localMode === "medio" ? "médio" : "difícil"}`) : <>Sala <strong>{room.code}</strong></>}
           </span>
           <button type="button" className="btn btn-ghost" onClick={leaveRoom}>
             Sair
@@ -199,7 +203,7 @@ export function GameScreen({ game, room, snapshot, mySide }: GameScreenProps) {
 
       <Scoreboard
         players={room.players}
-        mySide={mySide}
+        mySide={localMode === "local" ? null : mySide}
         serving={snapshot.serving}
         winner={room.winner}
         pointsToWin={room.config.pointsToWin}
@@ -232,11 +236,29 @@ export function GameScreen({ game, room, snapshot, mySide }: GameScreenProps) {
             {key === "btn-up" ? "▲ Subir" : "▼ Descer"}
           </button>
         ))}
+        {localMode === "local" && (["right-up", "right-down"] as const).map((key) => (
+          <button
+            key={key}
+            type="button"
+            className="btn btn-secondary touch-btn"
+            onMouseDown={(e) => e.preventDefault()}
+            onPointerDown={() => controls.press(key)}
+            onPointerUp={() => controls.release(key)}
+            onPointerLeave={() => controls.release(key)}
+            onPointerCancel={() => controls.release(key)}
+          >
+            {key === "right-up" ? "J2 ▲" : "J2 ▼"}
+          </button>
+        ))}
       </div>
 
       <p className="instructions">
-        Você joga com a raquete <strong>{mySide === "left" ? "da esquerda" : "da direita"}</strong>. Use <kbd>W</kbd>/<kbd>S</kbd> ou{" "}
-        <kbd>↑</kbd>/<kbd>↓</kbd> para mover e <kbd>Espaço</kbd> para sacar quando for a sua vez. Clique na mesa para voltar aos controles.
+        {localMode === "local" ? (
+          <>Jogador 1 (esquerda): <kbd>W</kbd>/<kbd>S</kbd>. Jogador 2 (direita): <kbd>↑</kbd>/<kbd>↓</kbd>.</>
+        ) : (
+          <>Você joga com a raquete <strong>{mySide === "left" ? "da esquerda" : "da direita"}</strong>. Use <kbd>W</kbd>/<kbd>S</kbd> ou <kbd>↑</kbd>/<kbd>↓</kbd> para mover.</>
+        )}{" "}
+        Pressione <kbd>Espaço</kbd> para sacar quando for a sua vez. Clique na mesa para voltar aos controles.
       </p>
     </div>
   );

@@ -8,7 +8,7 @@ interface CourtProps {
 }
 
 /*
- * Mesa desenhada de forma declarativa em SVG: a cada estado recebido do servidor o React
+ * Mesa desenhada de forma declarativa em SVG: a cada estado recebido o React
  * redesenha os elementos (sem canvas, sem document.getElementById, sem manipular o DOM manualmente).
  */
 export function Court({ config, snapshot, mySide, onFocusGame }: CourtProps) {

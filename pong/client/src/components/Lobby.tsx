@@ -7,10 +7,11 @@ interface LobbyProps {
   onCreate(name: string): void;
   onJoin(name: string, code: string): void;
   onTyping(): void;
+  onBack(): void;
 }
 
 /* Página inicial: configurações mínimas (nome) e entrada em uma sala */
-export function Lobby({ connected, busy, error, onCreate, onJoin, onTyping }: LobbyProps) {
+export function Lobby({ connected, busy, error, onCreate, onJoin, onTyping, onBack }: LobbyProps) {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
 
@@ -84,6 +85,7 @@ export function Lobby({ connected, busy, error, onCreate, onJoin, onTyping }: Lo
         <p className={connected ? "connection ok" : "connection off"}>
           <span className="dot" /> {connected ? "Conectado ao servidor" : "Conectando ao servidor…"}
         </p>
+        <button type="button" className="btn btn-ghost" onClick={onBack} disabled={busy}>Voltar ao menu</button>
       </section>
     </main>
   );

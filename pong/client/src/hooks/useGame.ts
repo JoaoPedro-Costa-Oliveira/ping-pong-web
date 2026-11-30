@@ -46,11 +46,9 @@ export interface GameConnection {
 }
 
 /*
- * Única ponte entre a interface e o servidor.
- * O front-end não calcula nada do jogo: apenas envia comandos (entrada, saque, revanche)
- * e exibe o estado que o servidor devolve.
+ * Ponte entre a interface e o servidor para partidas online.
  */
-export function useGame(): GameConnection {
+export function useGame(enabled: boolean): GameConnection {
   const socketRef = useRef<GameSocket | null>(null);
   const sessionRef = useRef<JoinedPayload | null>(loadSession());
 
@@ -72,6 +70,7 @@ export function useGame(): GameConnection {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
     const serverUrl = import.meta.env.VITE_SERVER_URL as string | undefined;
     const socket: GameSocket = serverUrl ? io(serverUrl) : io();
     socketRef.current = socket;
@@ -100,7 +99,7 @@ export function useGame(): GameConnection {
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [applySession]);
+  }, [applySession, enabled]);
 
   const handleAck = useCallback(
     (res: Ack<JoinedPayload>) => {

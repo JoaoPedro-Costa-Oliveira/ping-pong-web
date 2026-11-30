@@ -3,7 +3,7 @@ import type { PlayerInfo, Side } from "../../../server/src/protocol";
 
 interface ScoreboardProps {
   players: PlayerInfo[];
-  mySide: Side;
+  mySide: Side | null;
   serving: Side | null;
   winner: Side | null;
   pointsToWin: number;
