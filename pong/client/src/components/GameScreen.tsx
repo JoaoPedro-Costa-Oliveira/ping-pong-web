@@ -260,7 +260,7 @@ export function GameScreen({ game, room, snapshot, mySide, localMode }: GameScre
         ) : (
           <>Você joga com a raquete <strong>{mySide === "left" ? "da esquerda" : "da direita"}</strong>. Use <kbd>W</kbd>/<kbd>S</kbd> ou <kbd>↑</kbd>/<kbd>↓</kbd> para mover.</>
         )}{" "}
-        Pressione <kbd>Espaço</kbd> para sacar quando for a sua vez. Clique na mesa para voltar aos controles.
+        Também é possível segurar os botões para mover. Pressione <kbd>Espaço</kbd> para sacar quando for a sua vez. Clique na mesa para voltar aos controles.
       </p>
     </div>
   );

@@ -132,6 +132,7 @@ describe("partida multiplayer", () => {
     await waitFor(() => carol.lastState!.paddles.right < initialY);
     dave.disconnect();
     await waitFor(() => carol.lastInfo?.phase === "paused");
+    await waitFor(() => carol.lastState?.phase === "paused");
     assert.equal(carol.lastInfo?.players.find((p) => p.name === "Dave")?.connected, false);
     const pausedY = carol.lastState!.paddles.right;
 
@@ -146,6 +147,7 @@ describe("partida multiplayer", () => {
 
     daveAgain.emit("room:leave");
     await waitFor(() => carol.lastInfo?.phase === "finished");
+    await waitFor(() => carol.lastState?.phase === "finished");
     assert.equal(carol.lastInfo?.winner, "left");
     assert.equal(carol.lastInfo?.players.length, 1);
   });

@@ -45,7 +45,8 @@ No menu inicial, escolha **Jogar local** para dois jogadores no mesmo dispositiv
 e o jogador 2 usa `↑`/`↓`. Em telas de toque há botões para ambos. Em **Jogar contra o bot**, selecione
 fácil, médio ou difícil; o jogador usa a raquete esquerda e o bot saca automaticamente.
 Antes de começar, informe os nomes dos dois jogadores locais ou seu nome para jogar contra o bot.
-Em telas de toque, os controles ficam logo abaixo da mesa; a tabela de pontos e os eventos ficam mais abaixo.
+Os botões de movimento ficam logo abaixo da mesa e podem ser mantidos pressionados com o mouse ou por toque.
+Em telas menores, a tabela de pontos e os eventos ficam abaixo dos controles.
 
 As raquetes têm uma área de impacto maior e se movem mais rápido. Durante a partida, o menu **Áudio** permite ligar/desligar a música e os efeitos sonoros, além de ajustar os volumes. O áudio começa após a primeira interação com o jogo e as preferências ficam salvas neste navegador.
 
@@ -77,6 +78,8 @@ Fluxo de mensagens:
 | `player:input` (`-1/0/1`, apenas quando muda), `player:serve`, `player:rematch` | `game:state` (bola, raquetes, placar) — 60×/s |
 
 O servidor ignora `serve` de quem não tem a vez, valida todos os payloads e só aceita comandos do socket dono do jogador.
+Durante a partida, estados de movimento podem ser descartados quando a conexão está congestionada para evitar
+acumular posições antigas; informações da sala e estados de pausa ou fim continuam sendo enviados de forma confiável.
 Se um jogador cai, a partida pausa por 30 s; ele volta automaticamente (sessão guardada em `sessionStorage`).
 Ao recarregar a página, selecione **Jogar online** para retomar a conexão.
 Passado o prazo, o oponente vence por desistência.

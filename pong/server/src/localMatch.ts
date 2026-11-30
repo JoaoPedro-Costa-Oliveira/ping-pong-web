@@ -39,7 +39,7 @@ export class LocalMatch {
     if (this.game.serve(this.game.servingSide)) this.addLog(`${this.name(this.game.servingSide)} sacou`);
   }
 
-  tick(): void {
+  tick(): boolean {
     this.ticks++;
     if (this.mode !== "local") {
       const settings = BOT_SETTINGS[this.mode];
@@ -52,7 +52,8 @@ export class LocalMatch {
       this.game.setInput("right", !moving || Math.abs(delta) < 6 ? 0 : delta < 0 ? -1 : 1);
     }
 
-    for (const event of this.game.tick()) {
+    const events = this.game.tick();
+    for (const event of events) {
       if (event.type === "point") {
         const scorerName = this.name(event.scorer);
         this.history = [...this.history, {
@@ -69,6 +70,7 @@ export class LocalMatch {
         this.addLog(`Saque automático de ${this.name(event.side)}`);
       }
     }
+    return events.length > 0;
   }
 
   snapshot(): GameSnapshot {

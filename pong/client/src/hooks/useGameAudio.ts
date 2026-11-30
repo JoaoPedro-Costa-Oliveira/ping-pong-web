@@ -56,6 +56,7 @@ export function useGameAudio(snapshot: GameSnapshot, config: GameConfig) {
   const [settings, setSettings] = useState<AudioSettings>(loadSettings);
   const [audioReady, setAudioReady] = useState(false);
   const audioContextRef = useRef<AudioContext | null>(null);
+  const resumingRef = useRef(false);
   const musicRef = useRef<HTMLAudioElement | null>(null);
   const previousBallRef = useRef<PreviousBall | null>(null);
 
@@ -68,13 +69,19 @@ export function useGameAudio(snapshot: GameSnapshot, config: GameConfig) {
   }, [settings]);
 
   const enableAudio = useCallback(() => {
-    const audioContext = audioContextRef.current ?? new AudioContext();
+    const audioContext = audioContextRef.current?.state === "closed" ? new AudioContext() : audioContextRef.current ?? new AudioContext();
     audioContextRef.current = audioContext;
+    if (audioContext.state === "running") {
+      if (!audioReady) setAudioReady(true);
+      return;
+    }
+    if (resumingRef.current) return;
+    resumingRef.current = true;
     void audioContext.resume().then(
-      () => setAudioReady(true),
-      (error: unknown) => console.error("Não foi possível ativar o áudio.", error),
+      () => { resumingRef.current = false; setAudioReady(true); },
+      (error: unknown) => { resumingRef.current = false; console.error("Não foi possível ativar o áudio.", error); },
     );
-  }, []);
+  }, [audioReady]);
 
   const updateSettings = useCallback((updates: Partial<AudioSettings>) => {
     setSettings((current) => ({ ...current, ...updates }));

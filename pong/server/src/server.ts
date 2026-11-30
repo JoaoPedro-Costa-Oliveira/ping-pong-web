@@ -36,7 +36,13 @@ export function createGameServer(): GameServer {
 
   const manager = new RoomManager({
     info: (code, info) => io.to(code).emit("room:info", info),
-    snapshot: (code, snapshot) => io.to(code).emit("game:state", snapshot),
+    snapshot: (code, snapshot) => {
+      if (snapshot.phase === "playing" || snapshot.phase === "serving") {
+        io.to(code).volatile.emit("game:state", snapshot);
+      } else {
+        io.to(code).emit("game:state", snapshot);
+      }
+    },
   });
 
   app.get("/health", (_req, res) => {

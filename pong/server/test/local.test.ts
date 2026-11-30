@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { LocalMatch, type Difficulty } from "../src/localMatch.js";
+import { CONFIG, TICKS_PER_SECOND } from "../src/game.js";
 
 function withFirstServer<T>(side: "left" | "right", run: () => T): T {
   const original = Math.random;
@@ -41,6 +42,18 @@ describe("partidas locais", () => {
       match.tick();
       assert.equal(match.snapshot().phase, "playing");
       assert.equal(match.snapshot().paddles.right, initial);
+    });
+  });
+
+  it("sinaliza mudanças nos eventos sem sinalizar movimento comum", () => {
+    withFirstServer("left", () => {
+      const match = new LocalMatch("local", ["Ana", "Bia"]);
+      match.input("left", 1);
+      for (let i = 1; i < CONFIG.serveTimeoutSeconds * TICKS_PER_SECOND; i++) {
+        assert.equal(match.tick(), false);
+      }
+      assert.equal(match.tick(), true);
+      assert.equal(match.info().log.at(-1)?.text, "Saque automático de Ana");
     });
   });
 
