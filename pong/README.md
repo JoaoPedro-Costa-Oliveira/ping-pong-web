@@ -44,6 +44,8 @@ Outros comandos: `npm test` (regras + integração com 2 clientes Socket.IO) e `
 No menu inicial, escolha **Jogar local** para dois jogadores no mesmo dispositivo: o jogador 1 usa `W`/`S`
 e o jogador 2 usa `↑`/`↓`. Em telas de toque há botões para ambos. Em **Jogar contra o bot**, selecione
 fácil, médio ou difícil; o jogador usa a raquete esquerda e o bot saca automaticamente.
+Antes de começar, informe os nomes dos dois jogadores locais ou seu nome para jogar contra o bot.
+Em telas de toque, os controles ficam logo abaixo da mesa; a tabela de pontos e os eventos ficam mais abaixo.
 
 As raquetes têm uma área de impacto maior e se movem mais rápido. Durante a partida, o menu **Áudio** permite ligar/desligar a música e os efeitos sonoros, além de ajustar os volumes. O áudio começa após a primeira interação com o jogo e as preferências ficam salvas neste navegador.
 

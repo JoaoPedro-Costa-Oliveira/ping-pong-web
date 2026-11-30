@@ -210,46 +210,48 @@ export function GameScreen({ game, room, snapshot, mySide, localMode }: GameScre
       />
 
       <div className="game-layout">
-        <div className="court-wrapper">
-          <Court config={room.config} snapshot={snapshot} mySide={mySide} onFocusGame={() => pageRef.current?.focus()} />
-          {renderOverlay()}
+        <div className="game-board">
+          <div className="court-wrapper">
+            <Court config={room.config} snapshot={snapshot} mySide={mySide} onFocusGame={() => pageRef.current?.focus()} />
+            {renderOverlay()}
+          </div>
+
+          <div className={`touch-controls ${localMode === "local" ? "two-players" : ""}`}>
+            {(["btn-up", "btn-down"] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                className="btn btn-secondary touch-btn"
+                aria-label={localMode === "local" ? `Jogador 1: ${key === "btn-up" ? "subir" : "descer"}` : undefined}
+                onPointerDown={(event) => { event.preventDefault(); controls.press(key); }}
+                onPointerUp={() => controls.release(key)}
+                onPointerLeave={() => controls.release(key)}
+                onPointerCancel={() => controls.release(key)}
+              >
+                {localMode === "local" ? (key === "btn-up" ? "J1 ▲" : "J1 ▼") : (key === "btn-up" ? "▲ Subir" : "▼ Descer")}
+              </button>
+            ))}
+            {localMode === "local" && (["right-up", "right-down"] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                className="btn btn-secondary touch-btn"
+                aria-label={`Jogador 2: ${key === "right-up" ? "subir" : "descer"}`}
+                onPointerDown={(event) => { event.preventDefault(); controls.press(key); }}
+                onPointerUp={() => controls.release(key)}
+                onPointerLeave={() => controls.release(key)}
+                onPointerCancel={() => controls.release(key)}
+              >
+                {key === "right-up" ? "J2 ▲" : "J2 ▼"}
+              </button>
+            ))}
+          </div>
         </div>
 
         <aside className="side">
           <PointsTable history={room.history} />
           <EventLog log={room.log} />
         </aside>
-      </div>
-
-      <div className="touch-controls">
-        {(["btn-up", "btn-down"] as const).map((key) => (
-          <button
-            key={key}
-            type="button"
-            className="btn btn-secondary touch-btn"
-            onMouseDown={(e) => e.preventDefault()}
-            onPointerDown={() => controls.press(key)}
-            onPointerUp={() => controls.release(key)}
-            onPointerLeave={() => controls.release(key)}
-            onPointerCancel={() => controls.release(key)}
-          >
-            {key === "btn-up" ? "▲ Subir" : "▼ Descer"}
-          </button>
-        ))}
-        {localMode === "local" && (["right-up", "right-down"] as const).map((key) => (
-          <button
-            key={key}
-            type="button"
-            className="btn btn-secondary touch-btn"
-            onMouseDown={(e) => e.preventDefault()}
-            onPointerDown={() => controls.press(key)}
-            onPointerUp={() => controls.release(key)}
-            onPointerLeave={() => controls.release(key)}
-            onPointerCancel={() => controls.release(key)}
-          >
-            {key === "right-up" ? "J2 ▲" : "J2 ▼"}
-          </button>
-        ))}
       </div>
 
       <p className="instructions">

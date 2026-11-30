@@ -8,6 +8,7 @@ import type { LocalMode } from "../../server/src/localMatch";
 
 export function App() {
   const [mode, setMode] = useState<"menu" | "online" | LocalMode>("menu");
+  const [names, setNames] = useState<[string, string]>(["", ""]);
   const game = useGame(mode === "online");
   const { session, room, snapshot } = game;
 
@@ -16,11 +17,14 @@ export function App() {
   }
 
   if (mode === "menu") {
-    return <ModeMenu onOnline={() => setMode("online")} onLocal={() => setMode("local")} onBot={setMode} />;
+    return <ModeMenu onOnline={() => setMode("online")} onStart={(nextMode, playerNames) => {
+      setNames(playerNames);
+      setMode(nextMode);
+    }} />;
   }
 
   if (mode !== "online") {
-    return <LocalGame mode={mode} onLeave={() => setMode("menu")} />;
+    return <LocalGame mode={mode} names={names} onLeave={() => setMode("menu")} />;
   }
 
   return (

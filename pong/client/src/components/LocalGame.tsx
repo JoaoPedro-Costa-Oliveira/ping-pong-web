@@ -4,8 +4,8 @@ import type { Direction, Side } from "../../../server/src/protocol";
 import { LocalMatch, type LocalMode } from "../../../server/src/localMatch";
 import { GameScreen } from "./GameScreen";
 
-export function LocalGame({ mode, onLeave }: { mode: LocalMode; onLeave(): void }) {
-  const [match] = useState(() => ({ current: new LocalMatch(mode) }));
+export function LocalGame({ mode, names, onLeave }: { mode: LocalMode; names: [string, string]; onLeave(): void }) {
+  const [match] = useState(() => ({ current: new LocalMatch(mode, names) }));
   const [state, setState] = useState(() => ({ room: match.current.info(), snapshot: match.current.snapshot() }));
 
   const update = useCallback(() => {
@@ -28,9 +28,9 @@ export function LocalGame({ mode, onLeave }: { mode: LocalMode; onLeave(): void 
     update();
   }, [update]);
   const rematch = useCallback(() => {
-    match.current = new LocalMatch(mode);
+    match.current = new LocalMatch(mode, names);
     update();
-  }, [mode, update]);
+  }, [mode, names, update]);
 
   return (
     <GameScreen

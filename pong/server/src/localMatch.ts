@@ -18,12 +18,12 @@ export class LocalMatch {
   private ticks = 0;
   private botTarget = CONFIG.height / 2;
 
-  constructor(readonly mode: LocalMode) {
+  constructor(readonly mode: LocalMode, private readonly names: [string, string]) {
     this.addLog("Partida iniciada");
   }
 
   private name(side: Side): string {
-    return side === "left" ? "Jogador 1" : this.mode === "local" ? "Jogador 2" : "Bot";
+    return this.names[side === "left" ? 0 : 1];
   }
 
   private addLog(text: string): void {
